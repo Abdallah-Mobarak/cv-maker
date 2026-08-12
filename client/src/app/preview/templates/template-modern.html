@@ -1,0 +1,156 @@
+<aside class="side">
+  @if (showPhoto()) {
+    <img class="photo" [src]="data().personal.photo" alt="" />
+  }
+
+  @if (contactItems().length) {
+    <div class="side-block">
+      <h3>{{ label('contact') }}</h3>
+      <ul class="contact">
+        @for (c of contactItems(); track c.icon) {
+          <li><app-contact-icon [name]="c.icon" /><span dir="auto">{{ c.value }}</span></li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (data().skills.length) {
+    <div class="side-block">
+      <h3>{{ label('skills') }}</h3>
+      @for (s of data().skills; track s.id) {
+        <div class="skill">
+          <span class="skill-name">{{ s.name }}</span>
+          @if (s.level > 0) {
+            <span class="dots">
+              @for (on of dots(s.level); track $index) {
+                <i [class.on]="on"></i>
+              }
+            </span>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (data().languages.length) {
+    <div class="side-block">
+      <h3>{{ label('languages') }}</h3>
+      @for (l of data().languages; track l.id) {
+        <div class="lang">
+          <span class="skill-name">{{ l.name }}</span>
+          @if (l.level) {
+            <span class="lang-level">{{ l.level }}</span>
+          }
+        </div>
+      }
+    </div>
+  }
+</aside>
+
+<main class="main">
+  <header class="head">
+    <h1>{{ data().personal.fullName || (settings().direction === 'rtl' ? 'اسمك هنا' : 'Your Name') }}</h1>
+    @if (data().personal.jobTitle) {
+      <p class="job">{{ data().personal.jobTitle }}</p>
+    }
+  </header>
+
+  @for (key of sections(); track key) {
+    @switch (key) {
+      @case ('summary') {
+        @if (data().personal.summary) {
+          <section>
+            <h2>{{ label('summary') }}</h2>
+            <p class="para">{{ data().personal.summary }}</p>
+          </section>
+        }
+      }
+      @case ('experience') {
+        @if (data().experience.length) {
+          <section>
+            <h2>{{ label('experience') }}</h2>
+            @for (e of data().experience; track e.id) {
+              <div class="item">
+                <div class="item-head">
+                  <span class="title">{{ e.jobTitle }}</span>
+                  <span class="period">{{ period(e.start, e.end, e.current) }}</span>
+                </div>
+                <div class="sub">
+                  {{ e.company }}@if (e.location) {<span class="muted"> · {{ e.location }}</span>}
+                </div>
+                @if (lines(e.description).length > 1) {
+                  <ul class="bullets">
+                    @for (line of lines(e.description); track $index) {
+                      <li>{{ line }}</li>
+                    }
+                  </ul>
+                } @else if (lines(e.description).length === 1) {
+                  <p class="para">{{ lines(e.description)[0] }}</p>
+                }
+              </div>
+            }
+          </section>
+        }
+      }
+      @case ('education') {
+        @if (data().education.length) {
+          <section>
+            <h2>{{ label('education') }}</h2>
+            @for (ed of data().education; track ed.id) {
+              <div class="item">
+                <div class="item-head">
+                  <span class="title">{{ ed.degree }}</span>
+                  <span class="period">{{ period(ed.start, ed.end) }}</span>
+                </div>
+                <div class="sub">
+                  {{ ed.school }}@if (ed.location) {<span class="muted"> · {{ ed.location }}</span>}
+                </div>
+                @if (ed.description) {
+                  <p class="para">{{ ed.description }}</p>
+                }
+              </div>
+            }
+          </section>
+        }
+      }
+      @case ('projects') {
+        @if (data().projects.length) {
+          <section>
+            <h2>{{ label('projects') }}</h2>
+            @for (p of data().projects; track p.id) {
+              <div class="item">
+                <div class="item-head">
+                  <span class="title">{{ p.name }}</span>
+                  @if (p.link) {
+                    <span class="period">{{ p.link }}</span>
+                  }
+                </div>
+                @if (p.description) {
+                  <p class="para">{{ p.description }}</p>
+                }
+              </div>
+            }
+          </section>
+        }
+      }
+      @case ('certifications') {
+        @if (data().certifications.length) {
+          <section>
+            <h2>{{ label('certifications') }}</h2>
+            @for (c of data().certifications; track c.id) {
+              <div class="item">
+                <div class="item-head">
+                  <span class="title">{{ c.name }}</span>
+                  <span class="period">{{ fmt(c.date) }}</span>
+                </div>
+                @if (c.issuer) {
+                  <div class="sub">{{ c.issuer }}</div>
+                }
+              </div>
+            }
+          </section>
+        }
+      }
+    }
+  }
+</main>

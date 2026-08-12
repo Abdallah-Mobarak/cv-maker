@@ -1,0 +1,324 @@
+<!-- ============ Personal ============ -->
+<details class="card" open>
+  <summary>{{ t('personal') }}</summary>
+  <div class="card-body">
+    <div class="grid">
+      <label class="field span-2">
+        <span>{{ t('fullName') }}</span>
+        <input
+          type="text"
+          [value]="store.data().personal.fullName"
+          (input)="store.updatePersonal({ fullName: val($event) })"
+        />
+      </label>
+      <label class="field span-2">
+        <span>{{ t('jobTitle') }}</span>
+        <input
+          type="text"
+          [value]="store.data().personal.jobTitle"
+          (input)="store.updatePersonal({ jobTitle: val($event) })"
+        />
+      </label>
+      <label class="field">
+        <span>{{ t('email') }}</span>
+        <input
+          type="email"
+          dir="ltr"
+          [value]="store.data().personal.email"
+          (input)="store.updatePersonal({ email: val($event) })"
+        />
+      </label>
+      <label class="field">
+        <span>{{ t('phone') }}</span>
+        <input
+          type="tel"
+          dir="ltr"
+          [value]="store.data().personal.phone"
+          (input)="store.updatePersonal({ phone: val($event) })"
+        />
+      </label>
+      <label class="field span-2">
+        <span>{{ t('location') }}</span>
+        <input
+          type="text"
+          [value]="store.data().personal.location"
+          (input)="store.updatePersonal({ location: val($event) })"
+        />
+      </label>
+      <label class="field">
+        <span>{{ t('website') }}</span>
+        <input
+          type="text"
+          dir="ltr"
+          [value]="store.data().personal.website"
+          (input)="store.updatePersonal({ website: val($event) })"
+        />
+      </label>
+      <label class="field">
+        <span>{{ t('linkedin') }}</span>
+        <input
+          type="text"
+          dir="ltr"
+          [value]="store.data().personal.linkedin"
+          (input)="store.updatePersonal({ linkedin: val($event) })"
+        />
+      </label>
+      <label class="field span-2">
+        <span>{{ t('github') }}</span>
+        <input
+          type="text"
+          dir="ltr"
+          [value]="store.data().personal.github"
+          (input)="store.updatePersonal({ github: val($event) })"
+        />
+      </label>
+    </div>
+
+    <div class="photo-row">
+      <span class="field-label">{{ t('photo') }}</span>
+      @if (store.data().personal.photo) {
+        <img class="photo-thumb" [src]="store.data().personal.photo" alt="" />
+        <button type="button" class="mini danger" (click)="store.updatePersonal({ photo: '' })">
+          {{ t('removePhoto') }}
+        </button>
+      } @else {
+        <button type="button" class="mini" (click)="photoInput.click()">
+          {{ t('uploadPhoto') }}
+        </button>
+      }
+      <input #photoInput type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" />
+    </div>
+
+    <label class="field">
+      <span>{{ t('summary') }}</span>
+      <textarea
+        rows="4"
+        [placeholder]="t('summaryPh')"
+        [value]="store.data().personal.summary"
+        (input)="store.updatePersonal({ summary: val($event) })"
+      ></textarea>
+    </label>
+  </div>
+</details>
+
+<!-- ============ Experience ============ -->
+<details class="card">
+  <summary>{{ t('experience') }} <em class="count">{{ store.data().experience.length }}</em></summary>
+  <div class="card-body">
+    @for (e of store.data().experience; track e.id; let first = $first; let last = $last) {
+      <div class="item-card">
+        <div class="item-bar">
+          <span class="item-name">{{ e.jobTitle || e.company || t('untitled') }}</span>
+          <span class="item-actions">
+            <button type="button" class="mini" [disabled]="first" [title]="t('moveUp')" (click)="store.moveItem('experience', e.id, -1)">▲</button>
+            <button type="button" class="mini" [disabled]="last" [title]="t('moveDown')" (click)="store.moveItem('experience', e.id, 1)">▼</button>
+            <button type="button" class="mini danger" [title]="t('delete')" (click)="store.removeItem('experience', e.id)">✕</button>
+          </span>
+        </div>
+        <div class="grid">
+          <label class="field">
+            <span>{{ t('jobTitle') }}</span>
+            <input type="text" [value]="e.jobTitle" (input)="store.updateItem('experience', e.id, { jobTitle: val($event) })" />
+          </label>
+          <label class="field">
+            <span>{{ t('company') }}</span>
+            <input type="text" [value]="e.company" (input)="store.updateItem('experience', e.id, { company: val($event) })" />
+          </label>
+          <label class="field span-2">
+            <span>{{ t('location') }}</span>
+            <input type="text" [value]="e.location" (input)="store.updateItem('experience', e.id, { location: val($event) })" />
+          </label>
+          <label class="field">
+            <span>{{ t('startDate') }}</span>
+            <input type="month" dir="ltr" [value]="e.start" (input)="store.updateItem('experience', e.id, { start: val($event) })" />
+          </label>
+          <label class="field">
+            <span>{{ t('endDate') }}</span>
+            <input type="month" dir="ltr" [value]="e.end" [disabled]="e.current" (input)="store.updateItem('experience', e.id, { end: val($event) })" />
+          </label>
+          <label class="check span-2">
+            <input type="checkbox" [checked]="e.current" (change)="store.updateItem('experience', e.id, { current: checked($event) })" />
+            <span>{{ t('current') }}</span>
+          </label>
+          <label class="field span-2">
+            <span>{{ t('description') }}</span>
+            <textarea rows="4" [placeholder]="t('descriptionHint')" [value]="e.description" (input)="store.updateItem('experience', e.id, { description: val($event) })"></textarea>
+          </label>
+        </div>
+      </div>
+    }
+    <button type="button" class="btn-add" (click)="store.addItem('experience')">+ {{ t('add') }} {{ t('experience') }}</button>
+  </div>
+</details>
+
+<!-- ============ Education ============ -->
+<details class="card">
+  <summary>{{ t('education') }} <em class="count">{{ store.data().education.length }}</em></summary>
+  <div class="card-body">
+    @for (ed of store.data().education; track ed.id; let first = $first; let last = $last) {
+      <div class="item-card">
+        <div class="item-bar">
+          <span class="item-name">{{ ed.degree || ed.school || t('untitled') }}</span>
+          <span class="item-actions">
+            <button type="button" class="mini" [disabled]="first" [title]="t('moveUp')" (click)="store.moveItem('education', ed.id, -1)">▲</button>
+            <button type="button" class="mini" [disabled]="last" [title]="t('moveDown')" (click)="store.moveItem('education', ed.id, 1)">▼</button>
+            <button type="button" class="mini danger" [title]="t('delete')" (click)="store.removeItem('education', ed.id)">✕</button>
+          </span>
+        </div>
+        <div class="grid">
+          <label class="field span-2">
+            <span>{{ t('degree') }}</span>
+            <input type="text" [value]="ed.degree" (input)="store.updateItem('education', ed.id, { degree: val($event) })" />
+          </label>
+          <label class="field">
+            <span>{{ t('school') }}</span>
+            <input type="text" [value]="ed.school" (input)="store.updateItem('education', ed.id, { school: val($event) })" />
+          </label>
+          <label class="field">
+            <span>{{ t('location') }}</span>
+            <input type="text" [value]="ed.location" (input)="store.updateItem('education', ed.id, { location: val($event) })" />
+          </label>
+          <label class="field">
+            <span>{{ t('startDate') }}</span>
+            <input type="month" dir="ltr" [value]="ed.start" (input)="store.updateItem('education', ed.id, { start: val($event) })" />
+          </label>
+          <label class="field">
+            <span>{{ t('endDate') }}</span>
+            <input type="month" dir="ltr" [value]="ed.end" (input)="store.updateItem('education', ed.id, { end: val($event) })" />
+          </label>
+          <label class="field span-2">
+            <span>{{ t('description') }}</span>
+            <textarea rows="2" [value]="ed.description" (input)="store.updateItem('education', ed.id, { description: val($event) })"></textarea>
+          </label>
+        </div>
+      </div>
+    }
+    <button type="button" class="btn-add" (click)="store.addItem('education')">+ {{ t('add') }} {{ t('education') }}</button>
+  </div>
+</details>
+
+<!-- ============ Skills ============ -->
+<details class="card">
+  <summary>{{ t('skills') }} <em class="count">{{ store.data().skills.length }}</em></summary>
+  <div class="card-body">
+    @for (s of store.data().skills; track s.id; let first = $first; let last = $last) {
+      <div class="row-item">
+        <input
+          class="row-main"
+          type="text"
+          [placeholder]="t('skillName')"
+          [value]="s.name"
+          (input)="store.updateItem('skills', s.id, { name: val($event) })"
+        />
+        <select [value]="s.level" (change)="store.updateItem('skills', s.id, { level: +val($event) })">
+          @for (lv of skillLevels; track lv) {
+            <option [value]="lv" [selected]="s.level === lv">
+              @if (lv === 0) { {{ t('noLevel') }} } @else { {{ lv }}/5 }
+            </option>
+          }
+        </select>
+        <button type="button" class="mini" [disabled]="first" (click)="store.moveItem('skills', s.id, -1)">▲</button>
+        <button type="button" class="mini" [disabled]="last" (click)="store.moveItem('skills', s.id, 1)">▼</button>
+        <button type="button" class="mini danger" (click)="store.removeItem('skills', s.id)">✕</button>
+      </div>
+    }
+    <button type="button" class="btn-add" (click)="store.addItem('skills')">+ {{ t('add') }} {{ t('skills') }}</button>
+  </div>
+</details>
+
+<!-- ============ Languages ============ -->
+<details class="card">
+  <summary>{{ t('languages') }} <em class="count">{{ store.data().languages.length }}</em></summary>
+  <div class="card-body">
+    @for (l of store.data().languages; track l.id; let first = $first; let last = $last) {
+      <div class="row-item">
+        <input
+          class="row-main"
+          type="text"
+          [placeholder]="t('langName')"
+          [value]="l.name"
+          (input)="store.updateItem('languages', l.id, { name: val($event) })"
+        />
+        <input
+          class="row-main"
+          type="text"
+          [placeholder]="t('langLevel')"
+          [value]="l.level"
+          (input)="store.updateItem('languages', l.id, { level: val($event) })"
+        />
+        <button type="button" class="mini" [disabled]="first" (click)="store.moveItem('languages', l.id, -1)">▲</button>
+        <button type="button" class="mini" [disabled]="last" (click)="store.moveItem('languages', l.id, 1)">▼</button>
+        <button type="button" class="mini danger" (click)="store.removeItem('languages', l.id)">✕</button>
+      </div>
+    }
+    <button type="button" class="btn-add" (click)="store.addItem('languages')">+ {{ t('add') }} {{ t('languages') }}</button>
+  </div>
+</details>
+
+<!-- ============ Certifications ============ -->
+<details class="card">
+  <summary>{{ t('certifications') }} <em class="count">{{ store.data().certifications.length }}</em></summary>
+  <div class="card-body">
+    @for (c of store.data().certifications; track c.id; let first = $first; let last = $last) {
+      <div class="item-card">
+        <div class="item-bar">
+          <span class="item-name">{{ c.name || t('untitled') }}</span>
+          <span class="item-actions">
+            <button type="button" class="mini" [disabled]="first" (click)="store.moveItem('certifications', c.id, -1)">▲</button>
+            <button type="button" class="mini" [disabled]="last" (click)="store.moveItem('certifications', c.id, 1)">▼</button>
+            <button type="button" class="mini danger" (click)="store.removeItem('certifications', c.id)">✕</button>
+          </span>
+        </div>
+        <div class="grid">
+          <label class="field span-2">
+            <span>{{ t('certName') }}</span>
+            <input type="text" [value]="c.name" (input)="store.updateItem('certifications', c.id, { name: val($event) })" />
+          </label>
+          <label class="field">
+            <span>{{ t('certIssuer') }}</span>
+            <input type="text" [value]="c.issuer" (input)="store.updateItem('certifications', c.id, { issuer: val($event) })" />
+          </label>
+          <label class="field">
+            <span>{{ t('certDate') }}</span>
+            <input type="month" dir="ltr" [value]="c.date" (input)="store.updateItem('certifications', c.id, { date: val($event) })" />
+          </label>
+        </div>
+      </div>
+    }
+    <button type="button" class="btn-add" (click)="store.addItem('certifications')">+ {{ t('add') }} {{ t('certifications') }}</button>
+  </div>
+</details>
+
+<!-- ============ Projects ============ -->
+<details class="card">
+  <summary>{{ t('projects') }} <em class="count">{{ store.data().projects.length }}</em></summary>
+  <div class="card-body">
+    @for (p of store.data().projects; track p.id; let first = $first; let last = $last) {
+      <div class="item-card">
+        <div class="item-bar">
+          <span class="item-name">{{ p.name || t('untitled') }}</span>
+          <span class="item-actions">
+            <button type="button" class="mini" [disabled]="first" (click)="store.moveItem('projects', p.id, -1)">▲</button>
+            <button type="button" class="mini" [disabled]="last" (click)="store.moveItem('projects', p.id, 1)">▼</button>
+            <button type="button" class="mini danger" (click)="store.removeItem('projects', p.id)">✕</button>
+          </span>
+        </div>
+        <div class="grid">
+          <label class="field">
+            <span>{{ t('projName') }}</span>
+            <input type="text" [value]="p.name" (input)="store.updateItem('projects', p.id, { name: val($event) })" />
+          </label>
+          <label class="field">
+            <span>{{ t('projLink') }}</span>
+            <input type="text" dir="ltr" [value]="p.link" (input)="store.updateItem('projects', p.id, { link: val($event) })" />
+          </label>
+          <label class="field span-2">
+            <span>{{ t('description') }}</span>
+            <textarea rows="2" [value]="p.description" (input)="store.updateItem('projects', p.id, { description: val($event) })"></textarea>
+          </label>
+        </div>
+      </div>
+    }
+    <button type="button" class="btn-add" (click)="store.addItem('projects')">+ {{ t('add') }} {{ t('projects') }}</button>
+  </div>
+</details>

@@ -1,0 +1,104 @@
+:host {
+  display: block;
+  min-height: 297mm;
+  padding: 14mm 16mm;
+  color: #1f2429;
+}
+
+.head {
+  text-align: center;
+  margin-bottom: 6mm;
+
+  .photo {
+    width: 28mm;
+    height: 28mm;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 3mm;
+    border: 1.5px solid #d3d8de;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 2em;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .job {
+    margin: 1mm 0 0;
+    font-size: 1.12em;
+    font-weight: 600;
+    color: #3c454f;
+  }
+
+  .contact {
+    margin: 2mm 0 0;
+    font-size: 0.85em;
+    color: #4a525b;
+    word-break: break-word;
+  }
+}
+
+section {
+  margin-bottom: 5mm;
+
+  h2 {
+    margin: 0 0 2.5mm;
+    font-size: 1.1em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding-bottom: 1mm;
+    border-bottom: 1.5px solid var(--accent, #2563eb);
+    break-after: avoid;
+  }
+}
+
+.item {
+  margin-bottom: 3.5mm;
+  break-inside: avoid;
+}
+
+.item-head {
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+
+  .title {
+    font-weight: 700;
+  }
+
+  .period {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+    font-size: 0.85em;
+    color: #555e68;
+    white-space: nowrap;
+  }
+}
+
+.sub {
+  font-size: 0.92em;
+  font-weight: 600;
+  color: #444d57;
+  margin-top: 0.5mm;
+}
+
+.para {
+  margin: 1.2mm 0 0;
+  font-size: 0.92em;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.bullets {
+  margin: 1.2mm 0 0;
+  padding-inline-start: 5mm;
+
+  li {
+    font-size: 0.92em;
+    line-height: 1.55;
+    margin-bottom: 0.8mm;
+  }
+}

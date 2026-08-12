@@ -1,0 +1,14 @@
+{
+  "name": "cv-maker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CV Maker - build your CV with live preview, export PDF/JPG",
+  "scripts": {
+    "postinstall": "cd server && npm install && cd ../client && npm install",
+    "build": "cd client && npm run build",
+    "start": "node server/index.js",
+    "start:open": "node server/index.js --open",
+    "dev:server": "node server/index.js",
+    "dev:client": "cd client && npm start"
+  }
+}

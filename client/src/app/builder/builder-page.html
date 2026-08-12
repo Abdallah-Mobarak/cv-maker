@@ -1,0 +1,186 @@
+<div class="page">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">CV</span>
+      <h1>{{ t('appTitle') }}</h1>
+    </div>
+    <div class="profile-bar" [title]="t('profilesTitle')">
+      <select [value]="store.activeProfileId()" (change)="store.switchProfile(val($event))">
+        @for (p of store.profiles(); track p.id) {
+          <option [value]="p.id" [selected]="p.id === store.activeProfileId()">{{ p.name }}</option>
+        }
+      </select>
+      <button type="button" class="pbtn" [title]="t('newProfile')" (click)="newProfile()">＋</button>
+      <button type="button" class="pbtn" [title]="t('duplicateProfile')" (click)="duplicateProfile()">⧉</button>
+      <button type="button" class="pbtn" [title]="t('renameProfile')" (click)="renameProfile()">✎</button>
+      <button type="button" class="pbtn danger" [title]="t('deleteProfile')" (click)="deleteProfile()">✕</button>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn ghost" (click)="loadSample()">{{ t('sampleData') }}</button>
+      <button type="button" class="btn ghost" (click)="jsonInput.click()">{{ t('importJson') }}</button>
+      <input #jsonInput type="file" accept=".json,application/json" hidden (change)="importJson($event)" />
+      <button type="button" class="btn ghost" (click)="exportJson()">{{ t('exportJson') }}</button>
+      <button type="button" class="btn ghost danger" (click)="resetAll()">{{ t('reset') }}</button>
+      <button type="button" class="btn ghost lang" (click)="i18n.toggle()">{{ t('langToggle') }}</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="form-pane">
+      <app-cv-form />
+    </aside>
+
+    <section class="preview-pane">
+      <div class="toolbar">
+        <div class="tool-group">
+          <span class="tool-label">{{ t('template') }}</span>
+          <div class="pills">
+            <button
+              type="button"
+              [class.active]="store.settings().template === 'modern'"
+              (click)="store.updateSettings({ template: 'modern' })"
+            >
+              {{ t('tplModern') }}
+            </button>
+            <button
+              type="button"
+              [class.active]="store.settings().template === 'classic'"
+              (click)="store.updateSettings({ template: 'classic' })"
+            >
+              {{ t('tplClassic') }}
+            </button>
+            <button
+              type="button"
+              [class.active]="store.settings().template === 'minimal'"
+              (click)="store.updateSettings({ template: 'minimal' })"
+            >
+              {{ t('tplMinimal') }}
+            </button>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <span class="tool-label">{{ t('accentColor') }}</span>
+          <div class="swatches">
+            @for (c of presetColors; track c) {
+              <button
+                type="button"
+                class="swatch"
+                [style.background]="c"
+                [class.active]="store.settings().accentColor === c"
+                (click)="store.updateSettings({ accentColor: c })"
+              ></button>
+            }
+            <input
+              class="swatch-custom"
+              type="color"
+              [value]="store.settings().accentColor"
+              (input)="store.updateSettings({ accentColor: val($event) })"
+            />
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <span class="tool-label">{{ t('cvLanguage') }}</span>
+          <div class="pills">
+            <button
+              type="button"
+              [class.active]="store.settings().direction === 'rtl'"
+              (click)="store.updateSettings({ direction: 'rtl' })"
+            >
+              {{ t('cvArabic') }}
+            </button>
+            <button
+              type="button"
+              [class.active]="store.settings().direction === 'ltr'"
+              (click)="store.updateSettings({ direction: 'ltr' })"
+            >
+              {{ t('cvEnglish') }}
+            </button>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <span class="tool-label">{{ t('fontSize') }}</span>
+          <input
+            type="range"
+            min="0.85"
+            max="1.15"
+            step="0.05"
+            [value]="store.settings().fontScale"
+            (input)="store.updateSettings({ fontScale: +val($event) })"
+          />
+        </div>
+
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="store.settings().showPhoto"
+            (change)="store.updateSettings({ showPhoto: checked($event) })"
+          />
+          <span>{{ t('showPhoto') }}</span>
+        </label>
+
+        <span class="spacer"></span>
+
+        <button type="button" class="btn primary" [disabled]="exporting()" (click)="export('pdf')">
+          @if (exporting() === 'pdf') {
+            <span class="spin"></span> {{ t('exporting') }}
+          } @else {
+            {{ t('downloadPdf') }}
+          }
+        </button>
+        <button type="button" class="btn" [disabled]="exporting()" (click)="export('jpg')">
+          @if (exporting() === 'jpg') {
+            <span class="spin"></span> {{ t('exporting') }}
+          } @else {
+            {{ t('downloadJpg') }}
+          }
+        </button>
+        <button type="button" class="btn" [disabled]="exporting()" (click)="export('docx')">
+          @if (exporting() === 'docx') {
+            <span class="spin"></span> {{ t('exporting') }}
+          } @else {
+            {{ t('downloadDocx') }}
+          }
+        </button>
+      </div>
+
+      <div class="order-bar">
+        <span class="order-label">{{ t('sectionOrderLabel') }}</span>
+        <div
+          class="order-chips"
+          [dir]="i18n.dir()"
+          cdkDropList
+          cdkDropListOrientation="horizontal"
+          (cdkDropListDropped)="onSectionDrop($event)"
+        >
+          @for (key of store.settings().sectionOrder; track key) {
+            <span class="order-chip" cdkDrag>{{ t(key) }}</span>
+          }
+        </div>
+      </div>
+
+      @if (store.settings().template === 'classic') {
+        <p class="ats-hint">✓ {{ t('atsHint') }}</p>
+      }
+
+      <div class="preview-scroll" #scaler>
+        <div class="scale-outer" [style.height.px]="sheetHeight() * scale()">
+          <div class="scale-inner" #sheetWrap [style.transform]="'scale(' + scale() + ')'">
+            <app-cv-sheet [data]="store.data()" [settings]="store.settings()" />
+            @for (top of pageBreakOffsets(); track top; let i = $index) {
+              <div class="page-break" [style.top.px]="top">
+                <span>{{ t('page') }} {{ i + 2 }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  @if (toast(); as tst) {
+    <div class="toast" [class.err]="tst.kind === 'err'">{{ tst.msg }}</div>
+  }
+</div>
